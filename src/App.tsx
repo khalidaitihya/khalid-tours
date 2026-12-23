@@ -132,11 +132,50 @@ function parseLocationRoute(pathname: string): ParsedRoute {
   };
 }
 
+const KNOWN_ROOT_SEGMENTS = new Set(['en', 'fr', 'admin']);
+
+function shouldUseHashRouting(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.location.protocol === 'file:') return true;
+  if (window.location.hostname.endsWith('github.io')) return true;
+  const firstSegment = window.location.pathname
+    .replace(/\/index\.html$/i, '')
+    .split('/')
+    .filter(Boolean)[0];
+  return Boolean(firstSegment && !KNOWN_ROOT_SEGMENTS.has(firstSegment));
+}
+
+function getCurrentRoutePath(): string {
+  if (typeof window === 'undefined') return '/';
+  const hashRoute = window.location.hash.replace(/^#/, '');
+  if (hashRoute.startsWith('/')) {
+    return hashRoute;
+  }
+  if (shouldUseHashRouting()) {
+    return '/';
+  }
+  return window.location.pathname.replace(/\/index\.html$/i, '') || '/';
+}
+
+function pushAppRoute(nextPath: string) {
+  if (typeof window === 'undefined') return;
+  if (shouldUseHashRouting()) {
+    const nextHash = `#${nextPath}`;
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextPath;
+    }
+    return;
+  }
+  if (window.location.pathname !== nextPath) {
+    window.history.pushState({}, '', nextPath);
+  }
+}
+
 function MomoMoroccoApp() {
   const initialRoute = useMemo(
     () =>
       typeof window !== 'undefined'
-        ? parseLocationRoute(window.location.pathname)
+        ? parseLocationRoute(getCurrentRoutePath())
         : {
             lang: 'en' as Language,
             tour: null,
@@ -160,16 +199,20 @@ function MomoMoroccoApp() {
   }, [lang, activeTour, activePost, isBlogIndex]);
 
   useEffect(() => {
-    const handlePopState = () => {
-      const parsed = parseLocationRoute(window.location.pathname);
+    const syncFromLocation = () => {
+      const parsed = parseLocationRoute(getCurrentRoutePath());
       setLang(parsed.lang);
       setActiveTour(parsed.tour);
       setActivePost(parsed.post);
       setIsBlogIndex(parsed.isBlogIndex);
       setIsAdmin(parsed.isAdmin);
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
   const navigateToTour = (tour: MomoTour, targetLang = lang) => {
@@ -177,10 +220,7 @@ function MomoMoroccoApp() {
     setActivePost(null);
     setIsBlogIndex(false);
     setIsAdmin(false);
-    const nextPath = getTourUrlPath(tour, targetLang);
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
+    pushAppRoute(getTourUrlPath(tour, targetLang));
   };
 
   const navigateToBlogIndex = (targetLang = lang) => {
@@ -188,10 +228,7 @@ function MomoMoroccoApp() {
     setActivePost(null);
     setIsBlogIndex(true);
     setIsAdmin(false);
-    const nextPath = getBlogIndexPath(targetLang);
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
+    pushAppRoute(getBlogIndexPath(targetLang));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -200,10 +237,7 @@ function MomoMoroccoApp() {
     setActivePost(post);
     setIsBlogIndex(false);
     setIsAdmin(false);
-    const nextPath = getBlogPostUrlPath(post, targetLang);
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
+    pushAppRoute(getBlogPostUrlPath(post, targetLang));
   };
 
   const navigateToAdmin = (targetLang = lang) => {
@@ -211,10 +245,7 @@ function MomoMoroccoApp() {
     setActivePost(null);
     setIsBlogIndex(false);
     setIsAdmin(true);
-    const nextPath = targetLang === 'fr' ? '/fr/admin' : '/admin';
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
+    pushAppRoute(targetLang === 'fr' ? '/fr/admin' : '/admin');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -223,10 +254,7 @@ function MomoMoroccoApp() {
     setActivePost(null);
     setIsBlogIndex(false);
     setIsAdmin(false);
-    const nextPath = targetLang === 'fr' ? '/fr' : '/en';
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
+    pushAppRoute(targetLang === 'fr' ? '/fr' : '/en');
     if (sectionId) {
       window.setTimeout(() => {
         const el = document.getElementById(sectionId);
@@ -241,20 +269,15 @@ function MomoMoroccoApp() {
     const nextLang: Language = lang === 'en' ? 'fr' : 'en';
     setLang(nextLang);
     if (activeTour) {
-      const nextPath = getTourUrlPath(activeTour, nextLang);
-      window.history.pushState({}, '', nextPath);
+      pushAppRoute(getTourUrlPath(activeTour, nextLang));
     } else if (activePost) {
-      const nextPath = getBlogPostUrlPath(activePost, nextLang);
-      window.history.pushState({}, '', nextPath);
+      pushAppRoute(getBlogPostUrlPath(activePost, nextLang));
     } else if (isBlogIndex) {
-      const nextPath = getBlogIndexPath(nextLang);
-      window.history.pushState({}, '', nextPath);
+      pushAppRoute(getBlogIndexPath(nextLang));
     } else if (isAdmin) {
-      const nextPath = nextLang === 'fr' ? '/fr/admin' : '/admin';
-      window.history.pushState({}, '', nextPath);
+      pushAppRoute(nextLang === 'fr' ? '/fr/admin' : '/admin');
     } else {
-      const nextPath = nextLang === 'fr' ? '/fr' : '/en';
-      window.history.pushState({}, '', nextPath);
+      pushAppRoute(nextLang === 'fr' ? '/fr' : '/en');
     }
   };
 
@@ -265,10 +288,7 @@ function MomoMoroccoApp() {
     setIsAdmin(false);
     setCategory('all');
     setSearchQuery(cityQuery);
-    const nextPath = lang === 'fr' ? '/fr' : '/en';
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
-    }
+    pushAppRoute(lang === 'fr' ? '/fr' : '/en');
     window.setTimeout(() => {
       const el = document.getElementById('experiences');
       if (el) el.scrollIntoView({ behavior: 'smooth' });

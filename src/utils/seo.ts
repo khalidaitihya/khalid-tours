@@ -27,6 +27,16 @@ function upsertLink(rel: string, href: string, hreflang?: string) {
   el.href = href;
 }
 
+function getAppBaseUrl(): string {
+  if (typeof window === 'undefined') return SITE_BASE_URL;
+  try {
+    const base = new URL('./', document.baseURI).href.replace(/\/+$/, '');
+    return base || window.location.origin || SITE_BASE_URL;
+  } catch {
+    return window.location.origin || SITE_BASE_URL;
+  }
+}
+
 export function updateDocumentSeo(
   lang: Language,
   activeTour: MomoTour | null,
@@ -35,10 +45,7 @@ export function updateDocumentSeo(
 ) {
   document.documentElement.lang = lang;
 
-  const origin =
-    typeof window !== 'undefined' && window.location.origin
-      ? window.location.origin
-      : SITE_BASE_URL;
+  const origin = getAppBaseUrl();
 
   if (activeTour) {
     const title = activeTour.seo.title[lang];

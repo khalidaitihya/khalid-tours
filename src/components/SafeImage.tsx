@@ -9,6 +9,19 @@ interface SafeImageProps {
   loading?: 'lazy' | 'eager';
 }
 
+function resolveAssetUrl(src: string): string {
+  if (!src) return src;
+  if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:') || src.startsWith('blob:')) {
+    return src;
+  }
+  const base = import.meta.env.BASE_URL || '/';
+  if (src.startsWith('/')) {
+    const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+    return `${normalizedBase}${src.slice(1)}`;
+  }
+  return src;
+}
+
 export const SafeImage: React.FC<SafeImageProps> = ({
   src,
   alt,
@@ -17,8 +30,9 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   loading = 'lazy',
 }) => {
   const [hasError, setHasError] = useState(false);
+  const resolvedSrc = resolveAssetUrl(src);
 
-  if (hasError || !src) {
+  if (hasError || !resolvedSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-zinc-100 via-zinc-200 to-zinc-100 text-zinc-600 p-6 text-center ${className}`}
@@ -37,7 +51,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       loading={loading}
       decoding="async"
