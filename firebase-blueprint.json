@@ -1,0 +1,267 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated traveler profile with private PII isolated per user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "TourBooking": {
+      "title": "TourBooking",
+      "description": "Confirmed or cancelled Moroccan tour or activity reservation owned by an authenticated traveler.",
+      "type": "object",
+      "properties": {
+        "bookingRef": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^MAR-[A-Z0-9]{4,12}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tourId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "tourTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "tourCity": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tourDuration": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "travelDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "guests": {
+          "type": "integer"
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["small_group", "private"]
+        },
+        "addons": {
+          "type": "array"
+        },
+        "unitPriceUsd": {
+          "type": "number"
+        },
+        "totalPriceUsd": {
+          "type": "number"
+        },
+        "travelerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "travelerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "travelerPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 32
+        },
+        "specialRequests": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingRef",
+        "userId",
+        "tourId",
+        "tourTitle",
+        "tourCity",
+        "tourDuration",
+        "travelDate",
+        "guests",
+        "tier",
+        "addons",
+        "unitPriceUsd",
+        "totalPriceUsd",
+        "travelerName",
+        "travelerEmail",
+        "travelerPhone",
+        "specialRequests",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WhatsAppInquiry": {
+      "title": "WhatsAppInquiry",
+      "description": "Booking inquiry initiated via WhatsApp reservation form and tracked for partner commission reconciliation.",
+      "type": "object",
+      "properties": {
+        "inquiryRef": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24,
+          "pattern": "^MMT-[A-Z0-9]{4,16}$"
+        },
+        "tourId": {
+          "type": "integer"
+        },
+        "tourTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "travelDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "guests": {
+          "type": "integer"
+        },
+        "travelType": {
+          "type": "string",
+          "enum": ["private", "small_group"]
+        },
+        "estimatedEur": {
+          "type": "number"
+        },
+        "travelerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "pickupLocation": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "fr"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "confirmed", "completed", "cancelled"]
+        },
+        "partnerName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "commissionEur": {
+          "type": "number"
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "inquiryRef",
+        "tourId",
+        "tourTitle",
+        "travelDate",
+        "guests",
+        "travelType",
+        "estimatedEur",
+        "travelerName",
+        "pickupLocation",
+        "notes",
+        "language",
+        "status",
+        "partnerName",
+        "commissionEur",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private authenticated traveler profiles keyed by Firebase Auth UID."
+    },
+    "/bookings/{bookingId}": {
+      "schema": {
+        "$ref": "#/entities/TourBooking"
+      },
+      "description": "Moroccan tour and activity reservations owned by individual travelers."
+    },
+    "/whatsapp_inquiries/{inquiryId}": {
+      "schema": {
+        "$ref": "#/entities/WhatsAppInquiry"
+      },
+      "description": "Publicly submitted WhatsApp booking leads readable and manageable strictly by the verified Momo Morocco Tours owner."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Atlas & Medina",
+  "description": "Book curated Moroccan tours, Sahara desert expeditions, Atlas mountain treks, and cultural medina activities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

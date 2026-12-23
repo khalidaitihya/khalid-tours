@@ -1,0 +1,310 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'khalidaitihya2@gmail.com';
+    }
+
+    function isValidUser(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'bookingRef',
+          'userId',
+          'tourId',
+          'tourTitle',
+          'tourCity',
+          'tourDuration',
+          'travelDate',
+          'guests',
+          'tier',
+          'addons',
+          'unitPriceUsd',
+          'totalPriceUsd',
+          'travelerName',
+          'travelerEmail',
+          'travelerPhone',
+          'specialRequests',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'bookingRef',
+          'userId',
+          'tourId',
+          'tourTitle',
+          'tourCity',
+          'tourDuration',
+          'travelDate',
+          'guests',
+          'tier',
+          'addons',
+          'unitPriceUsd',
+          'totalPriceUsd',
+          'travelerName',
+          'travelerEmail',
+          'travelerPhone',
+          'specialRequests',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.bookingRef is string
+        && data.bookingRef.size() >= 8
+        && data.bookingRef.size() <= 20
+        && data.bookingRef.matches('^MAR-[A-Z0-9]{4,12}$')
+        && data.userId is string
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId == request.auth.uid
+        && data.tourId is string
+        && data.tourId.size() >= 2
+        && data.tourId.size() <= 64
+        && data.tourId.matches('^[a-z0-9\\-]+$')
+        && data.tourTitle is string
+        && data.tourTitle.size() >= 2
+        && data.tourTitle.size() <= 140
+        && data.tourCity is string
+        && data.tourCity.size() >= 2
+        && data.tourCity.size() <= 60
+        && data.tourDuration is string
+        && data.tourDuration.size() >= 2
+        && data.tourDuration.size() <= 40
+        && data.travelDate is string
+        && data.travelDate.size() == 10
+        && data.travelDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.guests is int
+        && data.guests >= 1
+        && data.guests <= 12
+        && data.tier is string
+        && data.tier.size() >= 7
+        && data.tier.size() <= 16
+        && (data.tier == 'small_group' || data.tier == 'private')
+        && data.addons is list
+        && data.addons.size() <= 4
+        && data.addons.hasOnly(['airport_transfer', 'hammam_pass', 'desert_quad', 'photographer'])
+        && data.unitPriceUsd is number
+        && data.unitPriceUsd >= 10
+        && data.unitPriceUsd <= 5000
+        && data.totalPriceUsd is number
+        && data.totalPriceUsd >= 10
+        && data.totalPriceUsd <= 50000
+        && data.travelerName is string
+        && data.travelerName.size() >= 2
+        && data.travelerName.size() <= 100
+        && data.travelerEmail is string
+        && data.travelerEmail.size() >= 3
+        && data.travelerEmail.size() <= 160
+        && data.travelerPhone is string
+        && data.travelerPhone.size() >= 5
+        && data.travelerPhone.size() <= 32
+        && data.specialRequests is string
+        && data.specialRequests.size() <= 500
+        && data.status is string
+        && data.status.size() >= 9
+        && data.status.size() <= 12
+        && (data.status == 'confirmed' || data.status == 'cancelled')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'inquiryRef',
+          'tourId',
+          'tourTitle',
+          'travelDate',
+          'guests',
+          'travelType',
+          'estimatedEur',
+          'travelerName',
+          'pickupLocation',
+          'notes',
+          'language',
+          'status',
+          'partnerName',
+          'commissionEur',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'inquiryRef',
+          'tourId',
+          'tourTitle',
+          'travelDate',
+          'guests',
+          'travelType',
+          'estimatedEur',
+          'travelerName',
+          'pickupLocation',
+          'notes',
+          'language',
+          'status',
+          'partnerName',
+          'commissionEur',
+          'adminNotes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.inquiryRef is string
+        && data.inquiryRef.size() >= 6
+        && data.inquiryRef.size() <= 24
+        && data.inquiryRef.matches('^MMT-[A-Z0-9]{4,16}$')
+        && data.tourId is int
+        && data.tourId >= 1
+        && data.tourId <= 12
+        && data.tourTitle is string
+        && data.tourTitle.size() >= 2
+        && data.tourTitle.size() <= 140
+        && data.travelDate is string
+        && data.travelDate.size() == 10
+        && data.travelDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.guests is int
+        && data.guests >= 1
+        && data.guests <= 20
+        && data.travelType is string
+        && (data.travelType == 'private' || data.travelType == 'small_group')
+        && data.estimatedEur is number
+        && data.estimatedEur >= 0
+        && data.estimatedEur <= 50000
+        && data.travelerName is string
+        && data.travelerName.size() <= 100
+        && data.pickupLocation is string
+        && data.pickupLocation.size() <= 160
+        && data.notes is string
+        && data.notes.size() <= 500
+        && data.language is string
+        && (data.language == 'en' || data.language == 'fr')
+        && data.status is string
+        && (data.status == 'new' || data.status == 'confirmed' || data.status == 'completed' || data.status == 'cancelled')
+        && data.partnerName is string
+        && data.partnerName.size() <= 100
+        && data.commissionEur is number
+        && data.commissionEur >= 0
+        && data.commissionEur <= 10000
+        && data.adminNotes is string
+        && data.adminNotes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId)
+        && isVerifiedUser()
+        && existing().userId == request.auth.uid;
+      allow list: if isVerifiedUser()
+        && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(bookingId)
+        && isVerifiedUser()
+        && isValidBooking(incoming())
+        && incoming().status == 'confirmed'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(bookingId)
+        && isVerifiedUser()
+        && isValidBooking(incoming())
+        && existing().userId == request.auth.uid
+        && existing().status != 'cancelled'
+        && incoming().userId == existing().userId
+        && incoming().bookingRef == existing().bookingRef
+        && incoming().tourId == existing().tourId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          || (incoming().status == 'confirmed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['travelerPhone', 'specialRequests', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    match /whatsapp_inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().partnerName == ''
+        && incoming().commissionEur == 0
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isAdmin()
+        && isValidInquiry(incoming())
+        && incoming().inquiryRef == existing().inquiryRef
+        && incoming().tourId == existing().tourId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'partnerName', 'commissionEur', 'adminNotes', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}
